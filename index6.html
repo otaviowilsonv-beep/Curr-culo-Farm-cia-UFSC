@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmácia UFSC - Currículo Interativo</title>
+    <style>
+        :root {
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --primary-color: #1a365d;
+            --accent-color: #10b981;
+            --postreq-color: #3b82f6;
+            --blocked-color: #9ca3af;
+            --conjunto-bg: #fef3c7;
+            --conjunto-text: #b45309;
+            --conjunto-border: #fde68a;
+            --text-main: #374151;
+            --text-muted: #6b7280;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-size: 1.8em;
+        }
+        
+        .student-name {
+            font-size: 1.3em;
+            color: var(--primary-color);
+            font-weight: 700;
+            margin: 10px 0 5px 0;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9em;
+            margin-top: 0;
+        }
+
+        .instruction-box {
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-top: 15px;
+            font-size: 0.95em;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            border: 1px solid #bae6fd;
+        }
+
+        .legend-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .legend {
+            background: var(--card-bg);
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            display: inline-flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 0.85em;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .color-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+        }
+
+        .board {
+            display: flex;
+            gap: 15px; 
+            overflow-x: auto;
+            padding-bottom: 20px;
+            align-items: flex-start;
+        }
+
+        .board::-webkit-scrollbar {
+            height: 8px;
+        }
+        .board::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        .board::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .fase {
+            min-width: 220px; 
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 12px; 
+            display: flex;
+            flex-direction: column;
+            gap: 8px; 
+        }
+
+        .optativas-fase {
+            min-width: 460px; 
+        }
+
+        .optativas-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 8px;
+        }
+
+        .fase h2 {
+            text-align: center;
+            font-size: 1.05em;
+            color: var(--primary-color);
+            margin: 0 0 10px 0;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .disciplina {
+            background-color: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid var(--blocked-color);
+            border-radius: 8px;
+            padding: 10px 12px; 
+            cursor: pointer;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+            transition: all 0.2s ease-in-out;
+            opacity: 0.6;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .disciplina:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            opacity: 0.95;
+        }
+
+        .disciplina.active {
+            border-color: #a7f3d0;
+            border-left-color: var(--accent-color);
+            background-color: #ecfdf5;
+            opacity: 1;
+        }
+
+        .disciplina.available {
+            border-color: #bfdbfe;
+            border-left-color: var(--postreq-color);
+            background-color: #eff6ff;
+            opacity: 1;
+        }
+
+        .codigo {
+            font-weight: 700;
+            color: var(--primary-color);
+            font-size: 0.75em; 
+            letter-spacing: 0.5px;
+        }
+
+        .nome {
+            font-size: 0.85em; 
+            margin: 6px 0;
+            line-height: 1.25;
+            font-weight: 500;
+        }
+
+        .carga-horaria {
+            font-size: 0.7em; 
+            color: var(--text-muted);
+            text-align: right;
+            font-weight: 600;
+        }
+        
+        .conjunto {
+            font-size: 0.7em;
+            color: var(--conjunto-text);
+            background-color: var(--conjunto-bg);
+            padding: 4px 6px;
+            border-radius: 4px;
+            margin-top: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            border: 1px solid var(--conjunto-border);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Currículo Interativo</h1>
+        <div class="student-name">Criado por Otávio Valim</div>
+        <p>Farmácia | Currículo 2022.1 | UFSC</p>
+        <div class="instruction-box">
+            👉 <strong>Como usar:</strong> Selecione as disciplinas que você <strong>já concluiu</strong>. O seu progresso é salvo automaticamente!
+        </div>
+    </header>
+
+    <div class="legend-container">
+        <div class="legend">
+            <div class="legend-item"><div class="color-box" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #10b981;"></div> Concluída</div>
+            <div class="legend-item"><div class="color-box" style="background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #3b82f6;"></div> Liberada para cursar</div>
+            <div class="legend-item"><div class="color-box" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-left: 4px solid #9ca3af;"></div> Bloqueada</div>
+            <div class="legend-item"><div class="color-box" style="background: #fef3c7; border: 1px solid #fde68a;"></div> Exige Conjunto</div>
+        </div>
+    </div>
+
+    <div class="board">
+        <div class="fase">
+            <h2>1ª Fase</h2>
+            <div class="disciplina" id="ACL5144" data-prereqs=""><div class="codigo">ACL5144</div><div class="nome">Introdução à Biossegurança. Boas Práticas de Laboratório</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="BEG5113" data-prereqs=""><div class="codigo">BEG5113</div><div class="nome">Biologia Celular e Embriologia</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5113" data-prereqs=""><div class="codigo">CIF5113</div><div class="nome">Introdução à Farmácia</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5612" data-prereqs=""><div class="codigo">CIF5612</div><div class="nome">Comunicação Interprofissional e com o Paciente</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="MOR5121" data-prereqs=""><div class="codigo">MOR5121</div><div class="nome">Histologia</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="MOR5232" data-prereqs=""><div class="codigo">MOR5232</div><div class="nome">Anatomia</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="QMC5154" data-prereqs=""><div class="codigo">QMC5154</div><div class="nome">Química Geral e Inorgânica</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="QMC5237" data-prereqs=""><div class="codigo">QMC5237</div><div class="nome">Química Orgânica I</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="SPB5146" data-prereqs=""><div class="codigo">SPB5146</div><div class="nome">Bioestatística</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="SPB5211" data-prereqs=""><div class="codigo">SPB5211</div><div class="nome">Políticas Públicas de Saúde</div><div class="carga-horaria">36 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>2ª Fase</h2>
+            <div class="disciplina" id="BEG5442" data-prereqs="BEG5113"><div class="codigo">BEG5442</div><div class="nome">Genética e Biologia Molecular</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CFS5171" data-prereqs="MOR5121,MOR5232"><div class="codigo">CFS5171</div><div class="nome">Fisiologia I</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5354" data-prereqs="SPB5211"><div class="codigo">CIF5354</div><div class="nome">Atenção à Saúde</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="CIF5355" data-prereqs="SPB5211"><div class="codigo">CIF5355</div><div class="nome">Políticas Públicas na Assistência Farmacêutica</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="QMC5246" data-prereqs="QMC5237"><div class="codigo">QMC5246</div><div class="nome">Química Orgânica II</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="QMC5354" data-prereqs="QMC5154"><div class="codigo">QMC5354</div><div class="nome">Química Analítica Experimental</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="QMC5355" data-prereqs="QMC5154"><div class="codigo">QMC5355</div><div class="nome">Química Analítica Teórica</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="QMC5454" data-prereqs="QMC5154"><div class="codigo">QMC5454</div><div class="nome">Físico-Química Experimental</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="QMC5455" data-prereqs="QMC5154"><div class="codigo">QMC5455</div><div class="nome">Físico-Química Teórica</div><div class="carga-horaria">36 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>3ª Fase</h2>
+            <div class="disciplina" id="BQA5141" data-prereqs="QMC5455">
+                <div class="codigo">BQA5141</div>
+                <div class="nome">Bioquímica I</div>
+                <div class="carga-horaria">72 H/A</div>
+                <div class="conjunto">🔗 Conjunto: CFS5172</div>
+            </div>
+            <div class="disciplina" id="CFS5172" data-prereqs="CFS5171"><div class="codigo">CFS5172</div><div class="nome">Fisiologia II</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5132" data-prereqs="">
+                <div class="codigo">CIF5132</div>
+                <div class="nome">Operações Unitárias</div>
+                <div class="carga-horaria">36 H/A</div>
+                <div class="conjunto">🔗 Conjunto: QMC5247</div>
+            </div>
+            <div class="disciplina" id="CIF5133" data-prereqs="CIF5113,CIF5354,CIF5355,CIF5612"><div class="codigo">CIF5133</div><div class="nome">Estágio em Fármacos, Medicamentos e Assistência Farmacêutica I</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="MIP5133" data-prereqs="ACL5144,BEG5113"><div class="codigo">MIP5133</div><div class="nome">Microbiologia Básica</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="MIP5321" data-prereqs="ACL5144,BEG5113"><div class="codigo">MIP5321</div><div class="nome">Parasitologia Básica</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="QMC5247" data-prereqs="QMC5246"><div class="codigo">QMC5247</div><div class="nome">Química Orgânica Experimental</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="SPB5147" data-prereqs="SPB5146"><div class="codigo">SPB5147</div><div class="nome">Epidemiologia</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="SPB7120" data-prereqs="CIF5355"><div class="codigo">SPB7120</div><div class="nome">Planejamento e Avaliação em Saúde</div><div class="carga-horaria">36 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>4ª Fase</h2>
+            <div class="disciplina" id="ACL5145" data-prereqs="BQA5141,CFS5172,MIP5133,MIP5321"><div class="codigo">ACL5145</div><div class="nome">Laboratório Móvel de Educação em Saúde</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="BQA5142" data-prereqs="BQA5141"><div class="codigo">BQA5142</div><div class="nome">Bioquímica II</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5134" data-prereqs="CIF5132,QMC5454"><div class="codigo">CIF5134</div><div class="nome">Farmacotécnica</div><div class="carga-horaria">108 H/A</div></div>
+            <div class="disciplina" id="CIF5356" data-prereqs="QMC5247,QMC5454"><div class="codigo">CIF5356</div><div class="nome">Análise de Fármacos e Medicamentos</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5357" data-prereqs="SPB7120"><div class="codigo">CIF5357</div><div class="nome">Gestão da Assistência Farmacêutica</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="FMC7011" data-prereqs="BQA5141,CFS5172"><div class="codigo">FMC7011</div><div class="nome">Farmacologia I</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="MIP5216" data-prereqs="BQA5141,MIP5133"><div class="codigo">MIP5216</div><div class="nome">Imunologia</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="MIP5217" data-prereqs="BEG5113,BEG5442,MIP5133"><div class="codigo">MIP5217</div><div class="nome">Virologia Básica</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="PTL5133" data-prereqs="BEG5442,BQA5141,CFS5171,CFS5172,MOR5121,MOR5232"><div class="codigo">PTL5133</div><div class="nome">Patologia</div><div class="carga-horaria">54 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>5ª Fase</h2>
+            <div class="disciplina" id="ACL5146" data-prereqs="MIP5216,MIP5321,PTL5133"><div class="codigo">ACL5146</div><div class="nome">Parasitologia Clínica</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="ACL5147" data-prereqs="CFS5172,PTL5133,QMC5246,QMC5454"><div class="codigo">ACL5147</div><div class="nome">Bioquímica Clínica</div><div class="carga-horaria">108 H/A</div></div>
+            <div class="disciplina" id="CAL5310" data-prereqs="QMC5354,QMC5355"><div class="codigo">CAL5310</div><div class="nome">Bromatologia</div><div class="carga-horaria">72 H/A</div></div>
+            <div class="disciplina" id="CIF5135" data-prereqs="CIF5134,CIF5356,QMC5247,QMC5354,QMC5355,QMC5454,QMC5455"><div class="codigo">CIF5135</div><div class="nome">Controle de Qualidade de Fármacos e Medicamentos</div><div class="carga-horaria">90 H/A</div></div>
+            <div class="disciplina" id="CIF5338" data-prereqs="BQA5142,CIF5356,FMC7011"><div class="codigo">CIF5338</div><div class="nome">Química Farmacêutica e Medicinal I</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="FMC7012" data-prereqs="FMC7011"><div class="codigo">FMC7012</div><div class="nome">Farmacologia II</div><div class="carga-horaria">54 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>6ª Fase</h2>
+            <div class="disciplina" id="ACL5148" data-prereqs="ACL5147,MIP5216"><div class="codigo">ACL5148</div><div class="nome">Imunologia Clínica</div><div class="carga-horaria">108 H/A</div></div>
+            <div class="disciplina" id="ACL5164" data-prereqs="ACL5147,FMC7012,MIP5216">
+                <div class="codigo">ACL5164</div>
+                <div class="nome">Estágio em Análises Clínico-Laboratóriais</div>
+                <div class="carga-horaria">108 H/A</div>
+                <div class="conjunto">🔗 Conjunto: ACL5148, PTL5134</div>
+            </div>
+            <div class="disciplina" id="CAL5522" data-prereqs="BQA5141"><div class="codigo">CAL5522</div><div class="nome">Processos Bioquímicos na Área de Alimentos</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="CIF5136" data-prereqs="CIF5356"><div class="codigo">CIF5136</div><div class="nome">Farmacognosia</div><div class="carga-horaria">108 H/A</div></div>
+            <div class="disciplina" id="CIF5339" data-prereqs="CIF5134"><div class="codigo">CIF5339</div><div class="nome">Tecnologia Farmacêutica I</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="CIF5340" data-prereqs="CIF5338"><div class="codigo">CIF5340</div><div class="nome">Química Farmacêutica e Medicinal II</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="FMC7013" data-prereqs="FMC7012"><div class="codigo">FMC7013</div><div class="nome">Farmacologia III</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="PTL5134" data-prereqs="FMC7012"><div class="codigo">PTL5134</div><div class="nome">Toxicologia</div><div class="carga-horaria">90 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>7ª Fase</h2>
+            <div class="disciplina" id="ACL5149" data-prereqs="ACL5148,PTL5133"><div class="codigo">ACL5149</div><div class="nome">Citologia Clínica</div><div class="carga-horaria">90 H/A</div></div>
+            <div class="disciplina" id="CIF5343" data-prereqs="FMC7012"><div class="codigo">CIF5343</div><div class="nome">Cuidados Farmacêuticos</div><div class="carga-horaria">90 H/A</div></div>
+            <div class="disciplina" id="CIF5346" data-prereqs="CIF5134"><div class="codigo">CIF5346</div><div class="nome">Biofarmácia</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="CIF5348" data-prereqs="FMC7013"><div class="codigo">CIF5348</div><div class="nome">Farmácia Hospitalar</div><div class="carga-horaria">90 H/A</div></div>
+            <div class="disciplina" id="CIF5342" data-prereqs="CIF5340"><div class="codigo">CIF5342</div><div class="nome">Química Farmacêutica e Medicinal III</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="CIF5347" data-prereqs="ACL5164,CIF5133">
+                <div class="codigo">CIF5347</div>
+                <div class="nome">Deontologia e Legislação Farmacêutica</div>
+                <div class="carga-horaria">54 H/A</div>
+                <div class="conjunto">🔗 Conjunto: CIF5348</div>
+            </div>
+            <div class="disciplina" id="CIF5315" data-prereqs="CIF5133,FMC7012"><div class="codigo">CIF5315</div><div class="nome">Assistência Farmacêutica - Centro de Referência</div><div class="carga-horaria">126 H/A</div></div>
+            <div class="disciplina" id="CIF5418" data-prereqs="CIF5134"><div class="codigo">CIF5418</div><div class="nome">Cosmetologia I</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="CIF5613" data-prereqs="FMC7013,SPB5146,SPB5147"><div class="codigo">CIF5613</div><div class="nome">Farmácia Clínica I</div><div class="carga-horaria">36 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>8ª Fase</h2>
+            <div class="disciplina" id="ACL5150" data-prereqs="ACL5148,ACL5149,MIP5133"><div class="codigo">ACL5150</div><div class="nome">Micologia Clínica</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="ACL5151" data-prereqs="ACL5147,ACL5149"><div class="codigo">ACL5151</div><div class="nome">Uroanálise</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="ACL5152" data-prereqs="ACL5147,FMC7013,MIP5133"><div class="codigo">ACL5152</div><div class="nome">Microbiologia Clínica</div><div class="carga-horaria">108 H/A</div></div>
+            <div class="disciplina" id="ACL5153" data-prereqs="ACL5149,BQA5142"><div class="codigo">ACL5153</div><div class="nome">Hematologia Clínica</div><div class="carga-horaria">108 H/A</div></div>
+            <div class="disciplina" id="ACL5154" data-prereqs="ACL5145,ACL5148,FMC7013,SPB5147,SPB7120"><div class="codigo">ACL5154</div><div class="nome">Diagnóstico Laboratorial na Vigilância em Saúde</div><div class="carga-horaria">54 H/A</div></div>
+            <div class="disciplina" id="CIF5137" data-prereqs="CIF5133,CIF5343"><div class="codigo">CIF5137</div><div class="nome">Estágio em Fármacos, Medicamentos e Assistência Farmacêutica II</div><div class="carga-horaria">180 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>9ª Fase</h2>
+            <div class="disciplina" id="ACL5155" data-prereqs="ACL5152,CIF5347"><div class="codigo">ACL5155</div><div class="nome">Gestão da Qualidade em Análises Clínico-Laboratoriais</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="ACL5156" data-prereqs="ACL5146,ACL5150,ACL5151,ACL5152,ACL5153,CIF5613"><div class="codigo">ACL5156</div><div class="nome">Serviço de Acompanhamento em Ambulatório de Fisiopatologia</div><div class="carga-horaria">36 H/A</div></div>
+            <div class="disciplina" id="ACL5157" data-prereqs="ACL5146,ACL5148,ACL5150,ACL5151,ACL5152,ACL5153,ACL5164,BQA5141,CIF5113"><div class="codigo">ACL5157</div><div class="nome">Estágio em Análises Clínico-Laboratoriais</div><div class="carga-horaria">288 H/A</div></div>
+            <div class="disciplina" id="CAL5132" data-prereqs="BQA5141,MIP5133"><div class="codigo">CAL5132</div><div class="nome">Microbiologia de Alimentos</div><div class="carga-horaria">90 H/A</div></div>
+            <div class="disciplina" id="CIF5349" data-prereqs="ACL5150,ACL5151,ACL5152,ACL5153,ACL5154,CIF5137,CIF5343,CIF5348,CIF5418,CIF5613"><div class="codigo">CIF5349</div><div class="nome">Trabalho de Conclusão de Curso I</div><div class="carga-horaria">18 H/A</div></div>
+        </div>
+
+        <div class="fase">
+            <h2>10ª Fase</h2>
+            <div class="disciplina" id="ACL5158" data-prereqs="ACL5155,ACL5156,ACL5157,CAL5132,CIF5349"><div class="codigo">ACL5158</div><div class="nome">Trabalho de Conclusão de Curso II</div><div class="carga-horaria">18 H/A</div></div>
+            <div class="disciplina" id="CIF5138" data-prereqs="ACL5145,CIF5348,CIF5354,CIF5356,MOR5232,SPB5146"><div class="codigo">CIF5138</div><div class="nome">Estágio em Fármacos, Medicamentos e Assistência Farmacêutica III</div><div class="carga-horaria">396 H/A</div></div>
+        </div>
+
+        <div class="fase optativas-fase">
+            <h2>Disciplinas Optativas</h2>
+            <div class="optativas-grid">
+                <div class="disciplina" id="ACL5159" data-prereqs="CFS5171"><div class="codigo">ACL5159</div><div class="nome">Tópicos Avançados em Hormônios</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="ACL5160" data-prereqs=""><div class="codigo">ACL5160</div><div class="nome">Comunicação e Informação para o SUS</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="ACL5161" data-prereqs="MIP5133,MIP5216,MIP5217"><div class="codigo">ACL5161</div><div class="nome">Doenças Infecciosas, Emergentes, Reemergentes e Negligenciadas</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="ACL5162" data-prereqs="ACL5149"><div class="codigo">ACL5162</div><div class="nome">Hematologia Clínica Veterinária</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="ACL5163" data-prereqs="ACL5149"><div class="codigo">ACL5163</div><div class="nome">Diagnóstico, Prognóstico e Monitoramento de Neoplasias</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="BEG7230" data-prereqs="BEG5113,BEG5442"><div class="codigo">BEG7230</div><div class="nome">Mecanismos Moleculares e Celulares de Teratogênese</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="BQA7019" data-prereqs="BQA5141,BQA5142,QMC5455"><div class="codigo">BQA7019</div><div class="nome">Bioquímica Computacional Aplicada à Pesquisa de Fármacos</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="CAL5133" data-prereqs="BQA5141,MIP5133"><div class="codigo">CAL5133</div><div class="nome">Biologia Molecular e Biotecnologia</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="CIF5139" data-prereqs="CIF5356,QMC5246"><div class="codigo">CIF5139</div><div class="nome">Métodos Instrumentais na Análise de Fármacos</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5140" data-prereqs="CIF5136"><div class="codigo">CIF5140</div><div class="nome">Ensaios In Vitro e o Desenvolvimento de Fármacos de Origem Natural</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5141" data-prereqs="CIF5134"><div class="codigo">CIF5141</div><div class="nome">Novas Tecnologias Aplicadas a Administração de Fármacos</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5142" data-prereqs="CIF5338"><div class="codigo">CIF5142</div><div class="nome">Planejamento e Síntese de Fármacos</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="CIF5350" data-prereqs="BQA5142,MIP5216"><div class="codigo">CIF5350</div><div class="nome">Biotecnologia Farmacêutica</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5360" data-prereqs="CIF5339"><div class="codigo">CIF5360</div><div class="nome">Tecnologia Farmacêutica II</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="CIF5361" data-prereqs="CIF5346"><div class="codigo">CIF5361</div><div class="nome">Tópicos Avançados em Química Farmacêutica e Medicinal</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="CIF5419" data-prereqs=""><div class="codigo">CIF5419</div><div class="nome">Empreendedorismo e Administração Farmacêutica</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5420" data-prereqs=""><div class="codigo">CIF5420</div><div class="nome">Plantas Medicinais e Fitoterapia</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="CIF5421" data-prereqs="CIF5135"><div class="codigo">CIF5421</div><div class="nome">Controle de Qualidade Microbiológico</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5422" data-prereqs="FMC7011"><div class="codigo">CIF5422</div><div class="nome">Interações Medicamentosas</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5423" data-prereqs="CIF5134,CIF5135"><div class="codigo">CIF5423</div><div class="nome">Farmácia Homeopática</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="CIF5424" data-prereqs="CIF5136"><div class="codigo">CIF5424</div><div class="nome">Química de Produtos Naturais</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="CIF5425" data-prereqs="CIF5418"><div class="codigo">CIF5425</div><div class="nome">Cosmetologia II</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="CIF5509" data-prereqs="SPB5147,SPB7120"><div class="codigo">CIF5509</div><div class="nome">Tópicos em Vigilância Sanitária</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="CIF5510" data-prereqs="CIF5113,CIF5355"><div class="codigo">CIF5510</div><div class="nome">Ética e Medicalização</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5511" data-prereqs="CIF5338,FMC7012,SPB5147"><div class="codigo">CIF5511</div><div class="nome">Farmacoepidemiologia</div><div class="carga-horaria">90 H/A</div></div>
+                <div class="disciplina" id="CIF5512" data-prereqs="CIF5343,CIF5613"><div class="codigo">CIF5512</div><div class="nome">Seguimento Farmacoterapêutico</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5614" data-prereqs=""><div class="codigo">CIF5614</div><div class="nome">Cálculos Farmacêuticos</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="CIF5615" data-prereqs="CIF5355,SPB5211"><div class="codigo">CIF5615</div><div class="nome">Seminários e Vivências no Sistema Único de Saúde</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="CIF5616" data-prereqs=""><div class="codigo">CIF5616</div><div class="nome">Comunicação Científica Digital</div><div class="carga-horaria">108 H/A</div></div>
+                <div class="disciplina" id="CIF5617" data-prereqs="ACL5153,CIF5343,CIF5613"><div class="codigo">CIF5617</div><div class="nome">Farmácia Clínica II - Caráter teórico-prático</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="FMC7014" data-prereqs="FMC7013"><div class="codigo">FMC7014</div><div class="nome">Farmacologia IV</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="FMC7015" data-prereqs=""><div class="codigo">FMC7015</div><div class="nome">Drogas e Comportamento</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="FMC7016" data-prereqs="FMC7011"><div class="codigo">FMC7016</div><div class="nome">Farmacologia dos medicamentos isentos de prescrição</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="LSB7244" data-prereqs=""><div class="codigo">LSB7244</div><div class="nome">Língua Brasileira de Sinais - Libras I</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="PTL7011" data-prereqs=""><div class="codigo">PTL7011</div><div class="nome">Introdução à Toxicologia Forense</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="PTL7012" data-prereqs=""><div class="codigo">PTL7012</div><div class="nome">Introdução à Saúde Digital</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="QMC5238" data-prereqs="QMC5246"><div class="codigo">QMC5238</div><div class="nome">Química Orgânica Biológica</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="QMC5240" data-prereqs="QMC5238,QMC5247"><div class="codigo">QMC5240</div><div class="nome">Química Orgânica Biológica Experimental I</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="SPB7115" data-prereqs=""><div class="codigo">SPB7115</div><div class="nome">Balneoterapia e Termalismo Social</div><div class="carga-horaria">72 H/A</div></div>
+                <div class="disciplina" id="SPB7116" data-prereqs=""><div class="codigo">SPB7116</div><div class="nome">Epidemiologia Clínica</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="SPB7117" data-prereqs=""><div class="codigo">SPB7117</div><div class="nome">Minorias, Interseccionalidades e Atenção à Saúde</div><div class="carga-horaria">54 H/A</div></div>
+                <div class="disciplina" id="SPB7118" data-prereqs=""><div class="codigo">SPB7118</div><div class="nome">Saúde do Trabalhador</div><div class="carga-horaria">36 H/A</div></div>
+                <div class="disciplina" id="SPB7119" data-prereqs=""><div class="codigo">SPB7119</div><div class="nome">Saúde Prisional</div><div class="carga-horaria">54 H/A</div></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const disciplinas = document.querySelectorAll('.disciplina');
+            
+            // Carrega as matérias salvas no navegador ao abrir o site
+            const saved = JSON.parse(localStorage.getItem('curriculo_ufsc_ativos') || '[]');
+            saved.forEach(id => {
+                const el = document.getElementById(id);
+                if(el) el.classList.add('active');
+            });
+
+            function updateBoard() {
+                const selectedIds = new Set();
+                disciplinas.forEach(d => {
+                    if (d.classList.contains('active')) {
+                        selectedIds.add(d.id);
+                    }
+                });
+
+                disciplinas.forEach(d => {
+                    if (d.classList.contains('active')) {
+                        d.classList.remove('available');
+                        return;
+                    }
+
+                    const prereqsStr = d.getAttribute('data-prereqs');
+                    const prereqs = prereqsStr ? prereqsStr.split(',').map(p => p.trim()).filter(Boolean) : [];
+                    
+                    const allPrereqsMet = prereqs.every(req => selectedIds.has(req));
+
+                    if (allPrereqsMet) {
+                        d.classList.add('available');
+                    } else {
+                        d.classList.remove('available');
+                    }
+                });
+            }
+
+            disciplinas.forEach(disciplina => {
+                disciplina.addEventListener('click', () => {
+                    disciplina.classList.toggle('active');
+                    updateBoard();
+                    
+                    // Salva a alteração no navegador após cada clique
+                    const ativosAtuais = Array.from(document.querySelectorAll('.disciplina.active')).map(d => d.id);
+                    localStorage.setItem('curriculo_ufsc_ativos', JSON.stringify(ativosAtuais));
+                });
+            });
+
+            updateBoard();
+        });
+    </script>
+</body>
+</html>
